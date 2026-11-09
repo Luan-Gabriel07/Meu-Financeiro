@@ -165,6 +165,52 @@ def editar_movimentacoes(movimentacoes):
         else:
             print ("Movimentação NÃO ENCONTRADA!")
 
+def filtrar_por_periodo(movimentacoes):
+    movimentacoes_filtradas = []
+
+    data_inicial = str(input("Informe a data inicial (DD/MM/AAAA): "))
+    while True:
+        try:
+            data_inicial = datetime.strptime(data_inicial, "%d/%m/%Y")
+            break
+        except ValueError:
+            print ("Informe uma data válida! ")
+            data_inicial = str(input("Informe a data inicial (DD/MM/AAAA): "))
+
+    data_final = str(input("Informe a data final (DD/MM/AAAA): "))
+
+    intervalo = False
+    while intervalo == False:    
+        while True:
+            try:
+                data_final = datetime.strptime(data_final, "%d/%m/%Y")
+                break
+            except ValueError:
+                print ("Informe uma data válida!")
+                data_final = str(input("Informe a data final (DD/MM/AAAA): "))
+
+        if data_final < data_inicial:
+            print ("Data inválida!")
+            data_final = str(input("Informe a data final (DD/MM/AAAA): "))
+        else:
+            intervalo = True 
+
+    for i in movimentacoes:
+        if data_inicial <= i['data'] <= data_final:
+            movimentacoes_filtradas.append(i)
+
+    if movimentacoes_filtradas == []:
+        print ("Nenhuma movimentação encontrada!")
+    else:
+        for i in movimentacoes_filtradas:
+            print (f"ID: {i['id']}")
+            print(f"Descrição: {i['descricao']}")
+            print(f"Tipo: {i['tipo']}")
+            print(f"Categoria: {i['categoria']}")
+            print(f"Data: {i['data'].strftime('%d/%m/%Y')}") #transforma um objeto datetime em uma string formatada.
+            print(f"Valor: {i['valor']:.2f}")
+            print ("")
+
 
 # TESTES DO SISTEMA
 
@@ -175,6 +221,7 @@ while True:
     print("3 - Editar movimentação")
     print("4 - Remover movimentação")
     print("5 - Calcular saldo")
+    print("6 - Filtrar por período")
     print("0 - Sair")
 
     opcao = input("Escolha uma opção: ")
@@ -196,6 +243,9 @@ while True:
         print(f"\nReceitas: R$ {receitas:.2f}")
         print(f"Despesas: R$ {despesas:.2f}")
         print(f"Saldo disponível: R$ {saldo:.2f}")
+
+    elif opcao == '6':
+        filtrar_por_periodo(movimentacoes)
 
     elif opcao == '0':
         print("Encerrando o sistema...")
