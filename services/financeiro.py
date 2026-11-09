@@ -202,14 +202,41 @@ def filtrar_por_periodo(movimentacoes):
     if movimentacoes_filtradas == []:
         print ("Nenhuma movimentação encontrada!")
     else:
-        for i in movimentacoes_filtradas:
-            print (f"ID: {i['id']}")
-            print(f"Descrição: {i['descricao']}")
-            print(f"Tipo: {i['tipo']}")
-            print(f"Categoria: {i['categoria']}")
-            print(f"Data: {i['data'].strftime('%d/%m/%Y')}") #transforma um objeto datetime em uma string formatada.
-            print(f"Valor: {i['valor']:.2f}")
-            print ("")
+        listar_movimentacoes(movimentacoes_filtradas)
+
+def filtrar_por_categoria(movimentacoes):
+    movimentacoes_filtradas = []
+    categoria_filtrar = str(input("Informe qual categoria você deseja pesquisar: ")).upper().strip()
+    
+    while categoria_filtrar == "":
+        print ("Informação inválida!")
+        categoria_filtrar = str(input("Informe qual categoria você deseja pesquisar: ")).upper().strip()
+
+    for i in movimentacoes:
+        if categoria_filtrar == i['categoria']:
+            movimentacoes_filtradas.append(i)
+
+    if movimentacoes_filtradas == []:
+        print ("Nenhuma movimentação encontrada!")
+    else:
+        listar_movimentacoes(movimentacoes_filtradas)
+
+def filtrar_por_tipo(movimentacoes):
+    movimentacoes_filtradas = []
+    
+    tipo_filtrado = str(input("Informe qual tipo você deseja pesquisar? ")).upper().strip()
+    while tipo_filtrado not in ("DESPESA", "RECEITA"):
+        tipo_filtrado = str(input("Informe qual tipo você deseja pesquisar? ")).upper().strip()
+
+    for i in movimentacoes:    
+        if tipo_filtrado == i['tipo']:
+            movimentacoes_filtradas.append(i)
+
+    if movimentacoes_filtradas == []:
+        print ("Nenhuma movimentação encontrada!")
+    else:
+        listar_movimentacoes(movimentacoes_filtradas)
+
 
 
 # TESTES DO SISTEMA
