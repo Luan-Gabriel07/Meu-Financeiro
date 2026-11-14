@@ -199,10 +199,7 @@ def filtrar_por_periodo(movimentacoes):
         if data_inicial <= i['data'] <= data_final:
             movimentacoes_filtradas.append(i)
 
-    if movimentacoes_filtradas == []:
-        print ("Nenhuma movimentação encontrada!")
-    else:
-        listar_movimentacoes(movimentacoes_filtradas)
+    return movimentacoes_filtradas
 
 def filtrar_por_categoria(movimentacoes):
     movimentacoes_filtradas = []
@@ -216,10 +213,7 @@ def filtrar_por_categoria(movimentacoes):
         if categoria_filtrar == i['categoria']:
             movimentacoes_filtradas.append(i)
 
-    if movimentacoes_filtradas == []:
-        print ("Nenhuma movimentação encontrada!")
-    else:
-        listar_movimentacoes(movimentacoes_filtradas)
+    return movimentacoes_filtradas
 
 def filtrar_por_tipo(movimentacoes):
     movimentacoes_filtradas = []
@@ -232,11 +226,55 @@ def filtrar_por_tipo(movimentacoes):
         if tipo_filtrado == i['tipo']:
             movimentacoes_filtradas.append(i)
 
-    if movimentacoes_filtradas == []:
-        print ("Nenhuma movimentação encontrada!")
-    else:
-        listar_movimentacoes(movimentacoes_filtradas)
+    return movimentacoes_filtradas
 
+def selecionar_filtros(movimentacoes):
+    filtros_selecionados =[]
+    opc = 0
+    while opc != 4:
+        print ("========= FILTRAR MOVIMENTAÇÕES =========")
+        print ("Deseja filtrar por: ")
+        print ("")
+        print ("1- Período")
+        print ("2- Categoria")
+        print ("3- Tipo")
+        print ("4- Sair")
+
+        while True:
+            try:
+                opc = int(input("Escolha uma opção: "))
+                break
+            except ValueError:
+                print ("Informe números válidos!")
+
+
+        if opc == 1:
+            if filtrar_por_periodo not in filtros_selecionados:
+                filtros_selecionados.append(filtrar_por_periodo)
+
+        elif opc == 2:
+            if filtrar_por_categoria not in filtros_selecionados:
+                filtros_selecionados.append(filtrar_por_categoria)
+
+        elif opc == 3:
+            if filtrar_por_tipo not in filtros_selecionados:
+                filtros_selecionados.append(filtrar_por_tipo)
+
+        elif opc == 4:
+            print ("Saindo dos filtros...")
+
+        else: 
+            print ("Opção inválida!")
+
+    resultado = movimentacoes
+    print ("")
+    for i in filtros_selecionados:
+        resultado = i(resultado)
+
+    if resultado == []:
+        print("Nenhuma movimentação encontrada!")
+    else:
+        listar_movimentacoes(resultado)
 
 
 # TESTES DO SISTEMA
@@ -248,7 +286,7 @@ while True:
     print("3 - Editar movimentação")
     print("4 - Remover movimentação")
     print("5 - Calcular saldo")
-    print("6 - Filtrar por período")
+    print("6 - Filtrar movimentações")
     print("0 - Sair")
 
     opcao = input("Escolha uma opção: ")
@@ -272,7 +310,7 @@ while True:
         print(f"Saldo disponível: R$ {saldo:.2f}")
 
     elif opcao == '6':
-        filtrar_por_periodo(movimentacoes)
+        selecionar_filtros(movimentacoes)
 
     elif opcao == '0':
         print("Encerrando o sistema...")
