@@ -1,9 +1,31 @@
 import streamlit as st
+from services.financeiro import *
 
-st.title ("Meu Financeiro")
+st.title("Meu Financeiro")
 st.write("Bem-Vindo ao meu controle financeiro")
+
 st.subheader("Visão geral")
+
+saldo_disponivel, total_despesa, total_receita = calcular_saldo(movimentacoes)
+
 st.metric(
     label="Saldo atual",
-    value="R$ 0,00"
+    value = f"R$ {saldo_disponivel:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    # a virgula depois dos dois pontos é para separar a casa dos milhares
+    # e o replace é para substituir a , pelo . 
+    # pq o python vem no padrão americano ai precisa converter
 )
+
+coluna1, coluna2 = st.columns(2)
+
+with coluna1:
+    st.metric(
+        label = "Receitas",
+        value = f"R$ {total_receita:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    )
+
+with coluna2:
+    st.metric (
+        label = "Despesas",
+        value = f"R$ {total_despesa:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    )

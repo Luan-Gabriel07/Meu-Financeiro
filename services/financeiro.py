@@ -8,9 +8,10 @@ def cadastrar_movimentacoes (movimentacoes):
     while descricao == "":
        descricao = str(input("Nome da movimentação: ")).upper().strip()
     
-    tipo = str(input("Tipo (RECEITA/DESPESA): ")).upper()
+    tipo = str(input("Tipo (RECEITA/DESPESA): ")).upper().strip()
     while tipo not in ('RECEITA', 'DESPESA'):
-       tipo = str(input("Tipo (RECEITA/DESPESA): ")).upper()
+       print ("Tipo da movimentação inválida!")
+       tipo = str(input("Tipo (RECEITA/DESPESA): ")).upper().strip()
     
     categoria = str(input("Classificação do lançamento: ")).upper().strip()
     while categoria == "":
@@ -65,15 +66,18 @@ def calcular_saldo(movimentacoes):
     return saldo_disponivel,total_despesa,total_receita
 
 def listar_movimentacoes(movimentacoes):
-    print ("================== MOVIMENTAÇÕES ==================")
-    for i in movimentacoes:
-        print (f"ID: {i['id']}")
-        print(f"Descrição: {i['descricao']}")
-        print(f"Tipo: {i['tipo']}")
-        print(f"Categoria: {i['categoria']}")
-        print(f"Data: {i['data'].strftime('%d/%m/%Y')}") #transforma um objeto datetime em uma string formatada.
-        print(f"Valor: {i['valor']:.2f}")
-        print ("")
+    if movimentacoes == []:
+        print ("Nenhuma movimentação cadastrada!")
+    else:
+        print ("================== MOVIMENTAÇÕES ==================")
+        for i in movimentacoes:
+            print (f"ID: {i['id']}")
+            print(f"Descrição: {i['descricao']}")
+            print(f"Tipo: {i['tipo']}")
+            print(f"Categoria: {i['categoria']}")
+            print(f"Data: {i['data'].strftime('%d/%m/%Y')}") #transforma um objeto datetime em uma string formatada.
+            print(f"Valor: {i['valor']:.2f}")
+            print ("")
 
 def remover_movimentacoes(movimentacoes):
     if movimentacoes == []:
@@ -276,45 +280,3 @@ def selecionar_filtros(movimentacoes):
     else:
         listar_movimentacoes(resultado)
 
-
-# TESTES DO SISTEMA
-
-while True:
-    print("\n========== MEU FINANCEIRO ==========")
-    print("1 - Cadastrar movimentação")
-    print("2 - Listar movimentações")
-    print("3 - Editar movimentação")
-    print("4 - Remover movimentação")
-    print("5 - Calcular saldo")
-    print("6 - Filtrar movimentações")
-    print("0 - Sair")
-
-    opcao = input("Escolha uma opção: ")
-
-    if opcao == '1':
-        cadastrar_movimentacoes(movimentacoes)
-
-    elif opcao == '2':
-        listar_movimentacoes(movimentacoes)
-
-    elif opcao == '3':
-        editar_movimentacoes(movimentacoes)
-
-    elif opcao == '4':
-        remover_movimentacoes(movimentacoes)
-
-    elif opcao == '5':
-        saldo, despesas, receitas = calcular_saldo(movimentacoes)
-        print(f"\nReceitas: R$ {receitas:.2f}")
-        print(f"Despesas: R$ {despesas:.2f}")
-        print(f"Saldo disponível: R$ {saldo:.2f}")
-
-    elif opcao == '6':
-        selecionar_filtros(movimentacoes)
-
-    elif opcao == '0':
-        print("Encerrando o sistema...")
-        break
-
-    else:
-        print("Opção inválida!")
