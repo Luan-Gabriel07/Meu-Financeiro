@@ -29,3 +29,24 @@ with coluna2:
         label = "Despesas",
         value = f"R$ {total_despesa:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     )
+
+with st.form("form_movimentacao"):
+
+    st.subheader ("Nova Movimentação")
+
+    descricao = st.text_input ("Descrição da movimentação")
+
+    opc = ["RECEITA", "DESPESA"]
+    tipo = st.selectbox ("Tipo", opc)
+
+    categoria = st.text_input ("Categoria")
+
+    data = st.date_input ("Data")
+
+    valor = st.number_input ("Valor", min_value = 0.01, step = 0.01)
+
+    enviar = st.form_submit_button ("Cadastrar movimentação")
+
+if enviar ==  True:
+    cadastrar_movimentacoes(movimentacoes,descricao,tipo,categoria,data,valor)
+    st.success ("Movimentação cadastrada com sucesso!")

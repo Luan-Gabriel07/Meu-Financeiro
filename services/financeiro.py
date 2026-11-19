@@ -3,44 +3,16 @@ import uuid # permite gerar identificadores únicos automaticamente.
 
 movimentacoes = []
 
-def cadastrar_movimentacoes (movimentacoes):
-    descricao = str(input("Nome da movimentação: ")).upper().strip()
-    while descricao == "":
-       descricao = str(input("Nome da movimentação: ")).upper().strip()
+def cadastrar_movimentacoes (movimentacoes,descricao,tipo,categoria,data,valor):
+
+    descricao = descricao.upper().strip()
     
-    tipo = str(input("Tipo (RECEITA/DESPESA): ")).upper().strip()
-    while tipo not in ('RECEITA', 'DESPESA'):
-       print ("Tipo da movimentação inválida!")
-       tipo = str(input("Tipo (RECEITA/DESPESA): ")).upper().strip()
+    tipo = tipo.upper().strip()
     
-    categoria = str(input("Classificação do lançamento: ")).upper().strip()
-    while categoria == "":
-        categoria = str(input("Classificação do lançamento: ")).upper().strip()
-
-    data = str(input("Data (DD/MM/AAAA): "))
-    while True:
-        try:
-            data = datetime.strptime(data, "%d/%m/%Y") #converte uma string em uma data
-            break
-        except ValueError:
-            print ("Digite uma data válida!")
-            data = str(input("Digite novamente a data (DD/MM/AAAA): "))
-
-    while True:
-
-        ''' try/except: impede que o programa seja encerrado quando o 
-        usuário digitar algo que não seja número.
-        '''
-
-        try: # o Python tenta executar o código que está dentro dele.
-            valor = float(input("Valor: R$"))
-            if valor > 0: 
-                break
-            else: 
-                print ("O valor precisa ser maior que zero!")
-        except  ValueError: # se acontecer um erro do tipo especificado, o Python executa o código dentro do except.
-            print ("Digite um número válido!")
-
+    categoria = categoria.upper().strip()
+    
+    data = datetime.combine(data,datetime.min.time()) # Essa linha transforma a data selecionada em uma data com horário
+    
     id_movimentacao = str(uuid.uuid4())
         
     movimentacao = {
