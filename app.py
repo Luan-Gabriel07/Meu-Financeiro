@@ -5,20 +5,21 @@ from services.financeiro import *
 st.title("Meu Financeiro")
 st.write("Bem-Vindo ao meu controle financeiro")
 
-with st.form("form_movimentacao"):
+with st.form("form_movimentacao", clear_on_submit=True): # após cadastrar a parte de add movimentações é restaurada 
 
     st.subheader ("Nova Movimentação") #cria o titulo da nova seção 
 
-    descricao = st.text_input ("Descrição da movimentação")
+    descricao = st.text_input ("Descrição da movimentação", key="descricao")
 
     opc = ["RECEITA", "DESPESA"]
-    tipo = st.selectbox ("Tipo", opc)
+    tipo = st.selectbox ("Tipo", opc, key="tipo")
 
-    categoria = st.text_input ("Categoria")
+    opc_categoria = ["TRABALHO", "CASA", "TRANSPORTE", "LAZER", "DÍZIMOS"]
+    categoria = st.selectbox ("Categoria", opc_categoria, key="categoria")
 
-    data = st.date_input ("Data")
+    data = st.date_input ("Data", key="data")
 
-    valor = st.number_input ("Valor", min_value = 0.01, step = 0.01)
+    valor = st.number_input ("Valor", min_value = 0.01, step = 0.01, key="valor")
 
     enviar = st.form_submit_button ("Cadastrar movimentação")
 
@@ -55,8 +56,22 @@ with coluna2:
 st.subheader ("Histórico de movimentações")
 
 if movimentacoes:
-    df = pd.DataFrame(movimentacoes)
-    df = df [["descricao", "tipo", "categoria", "data", "valor"]]# transforma o dicionario em uma tabela
+    df = pd.DataFrame(movimentacoes) # transforma o dicionario em uma tabela
+    df = df [["descricao", "tipo", "categoria", "data", "valor"]] # seleciona as colunas
+    
+    df = df.rename (columns ={ #altera os nomes das colunas 
+            "descricao": "Descrição",
+            "tipo": "Tipo",
+            "categoria": "Categoria",
+            "data": "Data",
+            "valor": "Valor"
+        })
+    
+    df = df.style.format ({ # formata os valores desejados 
+        "Valor": lambda valor: f"R$ {valor:,.2f}".replace(",", "x").replace(".", ",").replace("x", "."),
+        "Data": lambda data: data.strftime ("%d/%m/%Y")
+    })
+
     st.dataframe(df) # exibe a tabela no navegador
 else: 
     st.info("Nenhuma movimentação cadastrada ainda. ")
