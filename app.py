@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from datetime import datetime, timedelta
 from services.financeiro import *
 
 st.title("Meu Financeiro")
@@ -53,10 +54,76 @@ with coluna2:
         value = f"R$ {total_despesa:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     )
 
+movimentacoes_filtradas = movimentacoes.copy()
+
+filtro_tipo = st.sidebar.selectbox(
+    "Filtrar por tipo",
+    ["TODOS", "RECEITA", "DESPESA"]
+)
+
+filtro_categoria = st.sidebar.selectbox(
+    "Filtrar por categoria",
+    ["TODOS", "TRABALHO", "CASA", "TRANSPORTE", "LAZER", "DÍZIMOS"]
+)
+
+filtro_periodo = st.sidebar.selectbox(
+    "Filtrar por período",
+    ["TODOS", "ESTE MÊS", "ESTA SEMANA", "PERSONALIZADO"]
+)
+
+if filtro_tipo != "TODOS":
+    movimentacoes_filtradas = [
+        i for i in movimentacoes_filtradas
+        if  i["tipo"] == filtro_tipo
+    ]
+
+if filtro_categoria != "TODOS":
+    movimentacoes_filtradas = [
+        i for i in movimentacoes_filtradas
+        if i["categoria"] == filtro_categoria
+    ]
+
+if filtro_periodo == "ESTE MÊS":
+    hoje = datetime.now() # guarda a data atual
+
+    movimentacoes_filtradas = [
+        i for i in movimentacoes_filtradas
+        if i["data"].month == hoje.month and i["data"].year == hoje.year
+    ]
+
+if filtro_periodo == "ESTA SEMANA":
+    hoje = datetime.now()
+    inicio_semana = hoje - timedelta(days=hoje.weekday())
+
+    movimentacoes_filtradas = [
+        i for i in movimentacoes_filtradas
+        if i["data"] >= inicio_semana and i["data"] <= hoje
+    ]
+
+if filtro_periodo == "PERSONALIZADO":
+    # permitem selecionar datas no calendario
+    data_inicial = st.sidebar.date_input("Data inicial")
+    data_final = st.sidebar.date_input("Data final")
+
+    if data_inicial > data_final:
+        st.error ("A data inicial não pode ser posterior à data final.")
+
+    else:
+        # datetime.combine() -> converte date para datetime
+        # datetime.min.time() -> define o inicio do dia 
+        # datetime.max.time() -> define o final do dia
+        inicio = datetime.combine(data_inicial, datetime.min.time())
+        fim = datetime.combine(data_final, datetime.max.time())
+
+        movimentacoes_filtradas = [
+            i for i in movimentacoes_filtradas
+            if i["data"] >= inicio and i["data"] <= fim
+        ]
+
 st.subheader ("Histórico de movimentações")
 
-if movimentacoes:
-    df = pd.DataFrame(movimentacoes) # transforma o dicionario em uma tabela
+if movimentacoes_filtradas:
+    df = pd.DataFrame(movimentacoes_filtradas) # transforma o dicionario em uma tabela
     df = df [["descricao", "tipo", "categoria", "data", "valor"]] # seleciona as colunas
     
     df = df.rename (columns ={ #altera os nomes das colunas 
@@ -75,3 +142,29 @@ if movimentacoes:
     st.dataframe(df) # exibe a tabela no navegador
 else: 
     st.info("Nenhuma movimentação cadastrada ainda. ")
+
+if movimentacoes_filtradas:
+    movimentacoes_categoria = pd.DataFrame(movimentacoes_filtradas)
+    movimentacoes_categoria = movimentacoes_categoria [["categoria", "valor", "tipo"]]
+    movimentacoes_categoria = movimentacoes_categoria [
+        movimentacoes_categoria["tipo"] == "DESPESA"
+    ]
+
+    # groupby() agrupa as linhas que tem a mesma categoria
+    # ["valor"] seleciona a coluna dos valore
+    # sum() soma os valores de cada grupo
+    total_por_categoria = movimentacoes_categoria.groupby("categoria")["valor"].sum() 
+
+    st.write("Gráfico de gastos por categoria:")
+    st.bar_chart(total_por_categoria)
+
+if movimentacoes_filtradas:
+    movimentacoes_entrada_saida = pd.DataFrame(movimentacoes_filtradas)
+    movimentacoes_entrada_saida = movimentacoes_entrada_saida [["tipo", "valor"]]
+    
+    total_por_tipo = movimentacoes_entrada_saida.groupby("tipo")["valor"].sum()
+
+    st.write("Gráficos de Receitas e Despesas")
+    st.bar_chart(total_por_tipo) 
+else:
+    st.info("Não há movimentações para gerar o gráfico.")
