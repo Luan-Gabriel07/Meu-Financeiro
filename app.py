@@ -8,7 +8,7 @@ st.write("Bem-Vindo ao meu controle financeiro")
 
 with st.form("form_movimentacao", clear_on_submit=True): # após cadastrar a parte de add movimentações é restaurada 
 
-    st.subheader ("Nova Movimentação") #cria o titulo da nova seção 
+    st.subheader ("Cadastrar Movimentação") #cria o titulo da nova seção 
 
     descricao = st.text_input ("Descrição da movimentação", key="descricao")
 
@@ -124,9 +124,10 @@ st.subheader ("Histórico de movimentações")
 
 if movimentacoes_filtradas:
     df = pd.DataFrame(movimentacoes_filtradas) # transforma o dicionario em uma tabela
-    df = df [["descricao", "tipo", "categoria", "data", "valor"]] # seleciona as colunas
+    df = df [["id", "descricao", "tipo", "categoria", "data", "valor"]] # seleciona as colunas
     
     df = df.rename (columns ={ #altera os nomes das colunas 
+            "id": "ID",
             "descricao": "Descrição",
             "tipo": "Tipo",
             "categoria": "Categoria",
@@ -168,3 +169,91 @@ if movimentacoes_filtradas:
     st.bar_chart(total_por_tipo) 
 else:
     st.info("Não há movimentações para gerar o gráfico.")
+
+
+st.subheader ("Remover movimentações")
+with st.form("form_excluir", clear_on_submit=True):
+    excluir_movimentacao = st.text_input ("Insira o Id da movimentação")
+    botao_excluir = st.form_submit_button ("Excluir movimentação")
+
+    if botao_excluir:
+        movimentacao_encontrada = False
+        for indice, i in enumerate(movimentacoes):
+            if excluir_movimentacao == i['id']:
+                movimentacoes.pop(indice)
+                movimentacao_encontrada = True
+                break
+
+        if movimentacao_encontrada:
+            st.info("Movimentação removida com sucesso!")
+            st.rerun()
+        else:
+            st.info("Nenhuma movimentação foi encontrada com esse ID!")
+
+st.subheader ("Editar movimentações")
+
+with st.form("form_buscar", clear_on_submit=True):
+    st.write ("Buscar movimentação")
+    escolher_movimentacao = st.text_input("Insira o Id da movimentação")
+    botao_editar = st.form_submit_button ("Buscar movimentação")
+    
+    if botao_editar:
+        st.session_state.pop("movimentacao_selecionada",None)
+        movimentacao_encontrada = False
+        for i in movimentacoes:
+            if escolher_movimentacao == i['id']:
+                movimentacao_encontrada = True
+                st.session_state["movimentacao_selecionada"] = i 
+                # O st.session_state é um recurso do Streamlit que permite armazenar informações e manter seus valores entre as atualizações da aplicação.
+                break
+                
+            
+        if movimentacao_encontrada:
+            st.info("movimentação encontrada com sucesso!")
+        else:
+            st.info("Nenhuma movimentação foi encontrada com esse ID!")
+
+
+if "movimentacao_selecionada" in st.session_state:
+        with st.form("form_editar", clear_on_submit=True):
+            movimentacao = st.session_state["movimentacao_selecionada"]
+            nova_descricao = st.text_input(
+                "Descrição",
+                value = movimentacao ["descricao"]
+            )
+
+            novo_tipo = st.selectbox(
+                "Tipo", 
+                opc,
+                index = opc.index(movimentacao ["tipo"])
+            )
+
+            nova_categoria = st.selectbox(
+                "Categortia", opc_categoria,
+                index = opc_categoria.index(movimentacao ["categoria"])
+            )
+
+            nova_data = st.date_input(
+                "Data",
+                value = movimentacao ["data"].date()
+            )
+
+            novo_valor = st.number_input(
+                "Valor",
+                value = movimentacao ["valor"]
+            )
+                
+            botao_nova_movimentacao = st.form_submit_button ("Editar movimentação")
+
+            if botao_nova_movimentacao:
+                movimentacao["descricao"] = nova_descricao
+                movimentacao["tipo"] = novo_tipo
+                movimentacao["categoria"] = nova_categoria
+                movimentacao["data"] = datetime.combine(
+                    nova_data,
+                    datetime.min.time()
+                )
+                movimentacao ["valor"] = novo_valor
+
+                st.info ("Movimentação atualizada!")
+                st.rerun()
