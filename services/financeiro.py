@@ -1,7 +1,34 @@
+from services.firebase import db
 from datetime import datetime
 import uuid # permite gerar identificadores únicos automaticamente.
 
 movimentacoes = []
+
+def salvar_movimentacao(movimentacao):
+    referencia = db.reference("movimentacoes")
+
+    dados = movimentacao.copy()
+    dados["data"] = dados["data"].isoformat()
+
+    referencia.child(dados["id"]).set(dados)
+
+def carregar_movimentacoes():
+    referencia = db.reference("movimentacoes")
+
+    dados = referencia.get()
+
+    if dados is None:
+        return []
+
+    lista_movimentacoes = []
+
+    for id_movimentacao, movimentacao in dados.items():
+        movimentacao["id"] = id_movimentacao
+        movimentacao["data"] = datetime.fromisoformat(movimentacao["data"])
+
+        lista_movimentacoes.append(movimentacao)
+
+    return lista_movimentacoes
 
 def cadastrar_movimentacoes (movimentacoes,descricao,tipo,categoria,data,valor):
 
@@ -25,6 +52,7 @@ def cadastrar_movimentacoes (movimentacoes,descricao,tipo,categoria,data,valor):
     }
 
     movimentacoes.append(movimentacao)
+    salvar_movimentacao(movimentacao)
 
 def calcular_saldo(movimentacoes):
     total_receita = 0
@@ -72,6 +100,10 @@ def remover_movimentacoes(movimentacoes):
                 break
         else:
             print  ("Movimentação não encontrada!")
+
+def excluir_movimentacao(id_movimentacao):
+    referencia = db.reference("movimentacoes")
+    referencia.child(id_movimentacao).delete()
 
 def editar_movimentacoes(movimentacoes):
     if movimentacoes == []:
@@ -140,6 +172,14 @@ def editar_movimentacoes(movimentacoes):
 
         else:
             print ("Movimentação NÃO ENCONTRADA!")
+
+def atualizar_movimentacao(movimentacao):
+    referencia = db.reference("movimentacoes")
+
+    dados = movimentacao.copy()
+    dados["data"] = dados["data"].isoformat()
+
+    referencia.child(dados["id"]).update(dados)
 
 def filtrar_por_periodo(movimentacoes):
     movimentacoes_filtradas = []

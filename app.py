@@ -1,7 +1,11 @@
+
 import streamlit as st
 import pandas as pd
 from datetime import datetime, timedelta
 from services.financeiro import *
+
+if "movimentacoes" not in st.session_state:
+    st.session_state.movimentacoes = carregar_movimentacoes()
 
 st.title("Meu Financeiro")
 st.write("Bem-Vindo ao meu controle financeiro")
@@ -25,10 +29,10 @@ with st.form("form_movimentacao", clear_on_submit=True): # após cadastrar a par
     enviar = st.form_submit_button ("Cadastrar movimentação")
 
 if enviar ==  True:
-    cadastrar_movimentacoes(movimentacoes,descricao,tipo,categoria,data,valor)
+    cadastrar_movimentacoes(st.session_state.movimentacoes,descricao,tipo,categoria,data,valor)
     st.success ("Movimentação cadastrada com sucesso!")
 
-saldo_disponivel, total_despesa, total_receita = calcular_saldo(movimentacoes)
+saldo_disponivel, total_despesa, total_receita = calcular_saldo(st.session_state.movimentacoes)
 
 st.subheader("Visão geral")
 
@@ -54,7 +58,7 @@ with coluna2:
         value = f"R$ {total_despesa:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     )
 
-movimentacoes_filtradas = movimentacoes.copy()
+movimentacoes_filtradas = st.session_state.movimentacoes.copy()
 
 filtro_tipo = st.sidebar.selectbox(
     "Filtrar por tipo",
@@ -173,14 +177,15 @@ else:
 
 st.subheader ("Remover movimentações")
 with st.form("form_excluir", clear_on_submit=True):
-    excluir_movimentacao = st.text_input ("Insira o Id da movimentação")
+    id_excluir = st.text_input ("Insira o Id da movimentação")
     botao_excluir = st.form_submit_button ("Excluir movimentação")
 
     if botao_excluir:
         movimentacao_encontrada = False
-        for indice, i in enumerate(movimentacoes):
-            if excluir_movimentacao == i['id']:
-                movimentacoes.pop(indice)
+        for indice, i in enumerate(st.session_state.movimentacoes):
+            if id_excluir == i['id']:
+                st.session_state.movimentacoes.pop(indice)
+                excluir_movimentacao(i['id'])
                 movimentacao_encontrada = True
                 break
 
@@ -200,7 +205,7 @@ with st.form("form_buscar", clear_on_submit=True):
     if botao_editar:
         st.session_state.pop("movimentacao_selecionada",None)
         movimentacao_encontrada = False
-        for i in movimentacoes:
+        for i in st.session_state.movimentacoes:
             if escolher_movimentacao == i['id']:
                 movimentacao_encontrada = True
                 st.session_state["movimentacao_selecionada"] = i 
@@ -254,6 +259,8 @@ if "movimentacao_selecionada" in st.session_state:
                     datetime.min.time()
                 )
                 movimentacao ["valor"] = novo_valor
+
+                atualizar_movimentacao(movimentacao)
 
                 st.info ("Movimentação atualizada!")
                 st.rerun()
