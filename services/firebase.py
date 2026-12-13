@@ -1,11 +1,9 @@
 import firebase_admin
 from firebase_admin import credentials, db
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent.parent
+import streamlit as st
 
 credencial = credentials.Certificate(
-    BASE_DIR / "firebase-credentials.json"
+    dict(st.secrets["firebase"])
 )
 
 firebase_admin.initialize_app(credencial, {
