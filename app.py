@@ -49,7 +49,7 @@ else:
         opc = ["RECEITA", "DESPESA"]
         tipo = st.selectbox ("Tipo", opc, key="tipo")
 
-        opc_categoria = ["TRABALHO", "CASA", "TRANSPORTE", "LAZER", "DÍZIMOS"]
+        opc_categoria = ["TRABALHO", "CASA", "TRANSPORTE", "LAZER", "DÍZIMOS", "SAÚDE", "ESCOLA/FACULDADE"]
         categoria = st.selectbox ("Categoria", opc_categoria, key="categoria")
 
         data = st.date_input ("Data", key="data")
